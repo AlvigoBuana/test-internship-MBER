@@ -1,4 +1,4 @@
-'use client';
+'use client'; // Pastikan ini selalu ada di baris paling atas
 
 import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
@@ -8,7 +8,8 @@ import Hero from "@/components/hero";
 import ArticleCard from "@/components/articlecard";
 import Pagination from '@/components/pagination';
 
-function IdeasPageContent() {
+// Komponen Pembungkus untuk Suspense
+function IdeasPage() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -63,47 +64,40 @@ function IdeasPageContent() {
       <Navbar />
       <Hero />
       <div className="container mx-auto px-6 py-10">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+          <p className="text-sm text-gray-600">
+            {!isLoading && meta.total ?
+              `Showing ${meta.from} - ${meta.to} of ${meta.total}` : 'Loading...'}
+          </p>
+          <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2 text-sm text-gray-600">
+              <label htmlFor="size">Show per page:</label>
+              <select 
+                id="size"
+                value={currentSize} 
+                onChange={(e) => handleFilterChange('size', e.target.value)} 
+                className="border border-gray-300 rounded-full px-4 py-1 font-semibold text-gray-800 focus:outline-none focus:ring-1 focus:ring-orange-500"
+              >
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+              </select>
+            </div>
+            <div className="flex items-center space-x-2 text-sm text-gray-600">
+              <label htmlFor="sort">Sort by:</label>
+              <select 
+                id="sort"
+                value={currentSort} 
+                onChange={(e) => handleFilterChange('sort', e.target.value)} 
+                className="border border-gray-300 rounded-full px-4 py-1 font-semibold text-gray-800 focus:outline-none focus:ring-1 focus:ring-orange-500"
+              >
+                <option value="-published_at">Newest</option>
+                <option value="published_at">Oldest</option>
+              </select>
+            </div>
+          </div>
+        </div>
         
-<div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 text-sm text-gray-700 gap-4 md:gap-0">
-  {/* Bagian Kiri: Info Halaman */}
-  <p>
-    {!isLoading && meta.total ?
-      `Showing ${meta.from} - ${meta.to} of ${meta.total}` : 'Loading...'}
-  </p>
-
-  {/* Bagian Kanan: Filter Dropdown */}
-  <div className="flex items-center border border-gray-300 rounded-full px-4 py-1.5">
-    {/* Filter "Show per page" */}
-    <div className="flex items-center space-x-2 relative pr-4 border-r border-gray-300">
-      <label htmlFor="size">Show per page:</label>
-      <select 
-        id="size"
-        value={currentSize} 
-        onChange={(e) => handleFilterChange('size', e.target.value)} 
-        className="font-semibold appearance-none bg-transparent pr-5 focus:outline-none cursor-pointer"
-      >
-        <option value="10">10</option>
-        <option value="20">20</option>
-        <option value="50">50</option>
-      </select>
-      <svg className="w-4 h-4 absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
-    </div>
-    {/* Filter "Sort by" */}
-    <div className="flex items-center space-x-2 relative pl-4">
-      <label htmlFor="sort">Sort by:</label>
-      <select 
-        id="sort"
-        value={currentSort} 
-        onChange={(e) => handleFilterChange('sort', e.target.value)} 
-        className="font-semibold appearance-none bg-transparent pr-5 focus:outline-none cursor-pointer"
-      >
-        <option value="-published_at">Newest</option>
-        <option value="published_at">Oldest</option>
-      </select>
-      <svg className="w-4 h-4 absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
-    </div>
-  </div>
-</div>       
         {isLoading ? (
           <p className="text-center col-span-4">Loading posts...</p>
         ) : (
@@ -132,11 +126,13 @@ function IdeasPageContent() {
   );
 }
 
-// Bungkus dengan Suspense karena menggunakan useSearchParams
+
+// Default export yang akan menjadi halaman utama
 export default function Home() {
+  // `useSearchParams` harus digunakan di dalam `<Suspense>`, jadi kita bungkus komponennya di sini
   return (
-    <Suspense fallback={<div>Loading Page...</div>}>
-      <IdeasPageContent />
+    <Suspense fallback={<div className="flex justify-center items-center h-screen">Loading Page...</div>}>
+      <IdeasPage />
     </Suspense>
   );
 }
